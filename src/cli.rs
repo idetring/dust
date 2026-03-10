@@ -184,6 +184,17 @@ pub struct Cli {
     #[arg(long, value_hint(ValueHint::AnyPath))]
     pub collapse: Option<Vec<String>>,
 
+    /// Group by file owner and show per-user disk usage
+    #[arg(
+        long,
+        conflicts_with("file_types"),
+        conflicts_with("filecount"),
+        conflicts_with("filetime"),
+        conflicts_with("only_dir"),
+        conflicts_with("only_file")
+    )]
+    pub user: bool,
+
     /// Directory 'size' is max filetime of child files instead of disk size.
     /// while a/c/m for last accessed/changed/modified time
     #[arg(short('m'), long, value_enum)]

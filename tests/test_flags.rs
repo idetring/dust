@@ -323,6 +323,17 @@ pub fn test_collapse() {
 }
 
 #[test]
+#[cfg(target_family = "unix")]
+pub fn test_user_flag() {
+    let output = build_command(vec!["-c", "--user", "tests/test_dir/"]);
+    let current_user = std::env::var("USER").unwrap_or_else(|_| "(unknown)".to_string());
+
+    assert!(output.contains(&current_user) || output.contains("(unknown)"));
+    assert!(output.contains("test_dir"));
+    assert!(output.contains("many"));
+}
+
+#[test]
 pub fn test_handle_duplicate_names() {
     // Check that even if we run on a multiple directories with the same name
     // we still show the distinct parent dir in the output

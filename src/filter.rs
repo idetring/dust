@@ -59,6 +59,7 @@ fn total_node_builder(size: u64, children: Vec<Node>) -> Node {
         name: PathBuf::from("(total)"),
         size,
         children,
+        owner: None,
         inode_device: None,
         depth: 0,
     }
@@ -203,6 +204,7 @@ fn handle_duplicate_top_level_names(top_level_nodes: Vec<Node>, short_paths: boo
                             name: PathBuf::from(format!("{current_node}({parent})")),
                             size: node.size,
                             children: node.children.clone(),
+                            owner: node.owner.clone(),
                             inode_device: node.inode_device,
                             depth: node.depth,
                         };

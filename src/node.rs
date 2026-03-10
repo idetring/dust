@@ -1,4 +1,5 @@
 use crate::dir_walker::WalkData;
+use crate::platform::get_file_owner;
 use crate::platform::get_metadata;
 use crate::utils::is_filtered_out_due_to_file_time;
 use crate::utils::is_filtered_out_due_to_invert_regex;
@@ -12,6 +13,7 @@ pub struct Node {
     pub name: PathBuf,
     pub size: u64,
     pub children: Vec<Node>,
+    pub owner: Option<String>,
     pub inode_device: Option<(u64, u64)>,
     pub depth: usize,
 }
@@ -53,6 +55,11 @@ pub fn build_node(
     )
     .map(|data| {
         let inode_device = data.1;
+        let owner = if walk_data.by_user && is_file {
+            get_file_owner(&dir, walk_data.follow_links && is_symlink)
+        } else {
+            None
+        };
 
         let size = if is_filtered_out_due_to_regex(walk_data.filter_regex, &dir)
             || is_filtered_out_due_to_invert_regex(walk_data.invert_filter_regex, &dir)
@@ -84,6 +91,7 @@ pub fn build_node(
             name: dir,
             size,
             children,
+            owner,
             inode_device,
             depth,
         }

@@ -14,6 +14,28 @@ type InodeAndDevice = (u64, u64);
 type FileTime = (i64, i64, i64);
 
 #[cfg(target_family = "unix")]
+pub fn get_file_owner<P: AsRef<Path>>(path: P, follow_links: bool) -> Option<String> {
+    use std::os::unix::fs::MetadataExt;
+
+    let metadata = if follow_links {
+        path.as_ref().metadata()
+    } else {
+        path.as_ref().symlink_metadata()
+    }
+    .ok()?;
+
+    let uid = metadata.uid();
+    users::get_user_by_uid(uid)
+        .map(|u| u.name().to_string_lossy().to_string())
+        .or_else(|| Some(uid.to_string()))
+}
+
+#[cfg(not(target_family = "unix"))]
+pub fn get_file_owner<P: AsRef<Path>>(_path: P, _follow_links: bool) -> Option<String> {
+    None
+}
+
+#[cfg(target_family = "unix")]
 pub fn get_metadata<P: AsRef<Path>>(
     path: P,
     use_apparent_size: bool,

@@ -43,6 +43,7 @@ pub struct WalkData<'a> {
     pub filter_changed_time: Option<(Operator, i64)>,
     pub use_apparent_size: bool,
     pub by_filecount: bool,
+    pub by_user: bool,
     pub by_filetime: &'a Option<FileTime>,
     pub ignore_hidden: bool,
     pub follow_links: bool,
@@ -101,6 +102,7 @@ fn clean_inodes(x: Node, inodes: &mut HashSet<(u64, u64)>, walk_data: &WalkData)
         name: x.name,
         size: actual_size,
         children: new_children,
+        owner: x.owner,
         inode_device: x.inode_device,
         depth: x.depth,
     })
@@ -327,6 +329,7 @@ mod tests {
             name: PathBuf::new(),
             size: 10,
             children: vec![],
+            owner: None,
             inode_device: Some((5, 6)),
             depth: 0,
         }
@@ -346,6 +349,7 @@ mod tests {
             filter_changed_time: Some((Operator::GreaterThan, 0)),
             use_apparent_size,
             by_filecount: false,
+            by_user: false,
             by_filetime: &None,
             ignore_hidden: false,
             follow_links: false,
@@ -397,6 +401,7 @@ mod tests {
             name: PathBuf::from_str("a").unwrap(),
             size: 0,
             children: vec![],
+            owner: None,
             inode_device: Some((3, 66310)),
             depth: 0,
         };
@@ -405,6 +410,7 @@ mod tests {
             name: PathBuf::from_str("b").unwrap(),
             size: 0,
             children: vec![],
+            owner: None,
             inode_device: None,
             depth: 0,
         };
@@ -413,6 +419,7 @@ mod tests {
             name: PathBuf::from_str("c").unwrap(),
             size: 0,
             children: vec![],
+            owner: None,
             inode_device: Some((1, 66310)),
             depth: 0,
         };

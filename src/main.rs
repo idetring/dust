@@ -8,6 +8,7 @@ mod filter_type;
 mod node;
 mod platform;
 mod progress;
+mod user_aggregate;
 mod utils;
 
 use crate::cli::Cli;
@@ -44,6 +45,7 @@ use std::path::PathBuf;
 use terminal_size::{Height, Width, terminal_size};
 use utils::get_filesystem_devices;
 use utils::simplify_dir_names;
+use user_aggregate::get_by_user;
 
 static DEFAULT_NUMBER_OF_LINES: usize = 30;
 static DEFAULT_TERMINAL_WIDTH: usize = 80;
@@ -198,6 +200,7 @@ fn main() {
         .collect::<Vec<Regex>>();
 
     let by_filecount = options.filecount;
+    let by_user = options.user;
     let by_filetime = config.get_filetime(&options);
     let limit_filesystem = options.limit_filesystem;
     let follow_links = options.dereference_links;
@@ -251,6 +254,7 @@ fn main() {
         filter_changed_time,
         use_apparent_size: config.get_apparent_size(&options),
         by_filecount,
+        by_user,
         by_filetime: &by_filetime,
         ignore_hidden,
         follow_links,
@@ -276,12 +280,16 @@ fn main() {
                     using_a_filter: !filter_regexs.is_empty() || !invert_filter_regexs.is_empty(),
                     short_paths: !config.get_full_paths(&options),
                 };
-                get_biggest(
-                    top_level_nodes,
-                    agg_data,
-                    walk_data.by_filetime,
-                    keep_collapsed,
-                )
+                if by_user {
+                    get_by_user(top_level_nodes, agg_data, keep_collapsed)
+                } else {
+                    get_biggest(
+                        top_level_nodes,
+                        agg_data,
+                        walk_data.by_filetime,
+                        keep_collapsed,
+                    )
+                }
             }
         };
 
